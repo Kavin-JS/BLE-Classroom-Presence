@@ -5,6 +5,7 @@
   </picture>
 </p>
 
+I built this classroom presence system with a teammate as our embedded systems capstone.
 Two ESP32 nodes scan for registered BLE advertisements, report detections
 and heartbeats to a Flask server on the laptop, which applies rule-based,
 time-window presence verification (no ML, no majority voting) and logs
@@ -24,8 +25,7 @@ BLE-Classroom-Presence/
 
 > **Attendance rule:** attendance is now decided over the whole class, as described in [CHANGES.md](CHANGES.md). Sections 12 and 15 below describe the earlier rule.
 
-No files are missing from what your project spec requires. Nothing extra
-was added beyond what's needed to make this runnable and testable.
+I kept it to what is needed to run and test the system.
 
 <p align="center">
   <picture>
@@ -162,7 +162,7 @@ timing is handled with `millis()` comparisons only.
    entry of type **"Local name"** (sometimes labeled "Complete Local
    Name").
 4. Set its value to exactly:
-   - `ATTEND-KAVIN` on Kavin's phone
+   - `ATTEND-KAVIN` on my phone
    - `ATTEND-STUDENT2` on the second phone
    (Case-sensitive — must match `REGISTERED_DEVICES[]` in the firmware
    exactly.)
@@ -172,8 +172,7 @@ timing is handled with `millis()` comparisons only.
    foreground** during testing/demo. Android aggressively throttles or
    stops BLE advertising when the screen locks or the app is
    backgrounded on many OS versions — this is a real limitation, not a
-   bug in your code, and is worth mentioning if your professor asks
-   about practical deployment constraints.
+   bug in our code, and it is a practical deployment constraint.
 
 <a id="5-wi-fi-configuration"></a>
 
@@ -405,7 +404,7 @@ times in the last 30 seconds, the device is verified present.** RSSI
 is recorded and displayed for reference but does **not** gate the
 decision by default — it's supporting evidence, since RSSI is affected
 by walls, orientation, and multipath and isn't a reliable distance
-measurement without experimental calibration you haven't done yet.
+measurement without experimental calibration, which we have not done yet.
 The first time a device flips to "present," one row is written to
 `attendance.csv`; further detections that day don't create duplicate
 rows. A live dashboard polls the server every 2–4 seconds so the whole
@@ -419,5 +418,11 @@ needs 3+ nodes to be meaningful — with exactly 2, "majority" would
 just mean "both agree," which is already what `REQUIRE_BOTH_NODES_FOR_PRESENCE`
 does directly and transparently. The system verifies that a
 **registered device** is present, not the identity of whoever is
-carrying it — if asked about phone-sharing, that's the honest, scoped
-answer.
+carrying it, so it does not detect phone-sharing.
+
+---
+
+<p align="center">
+  Built by me, <a href="https://github.com/Kavin-JS">Kavin J S</a> with a teammate.<br>
+  <a href="https://kavinjs.me">Portfolio</a> · <a href="https://www.linkedin.com/in/kavinjs/">LinkedIn</a> · <a href="https://leetcode.com/u/kavinjs/">LeetCode</a> · <a href="mailto:kavinjs.dev@gmail.com">Email</a>
+</p>
