@@ -15,7 +15,7 @@
 // ============================================================
 
 const char* WIFI_SSID     = "Amrita_CHN2";
-const char* WIFI_PASSWORD = "REDACTED__";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
 // Laptop running Flask
 const char* SERVER_IP = "11.12.10.198";

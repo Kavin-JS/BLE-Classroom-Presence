@@ -183,12 +183,12 @@ timing is handled with `millis()` comparisons only.
   </picture>
 </p>
 
-Already hardcoded in both `.ino` files:
+Set the network name and password in both `.ino` files before flashing. I keep the real password out of this repo:
 ```cpp
 const char* WIFI_SSID     = "Amrita_CHN2";
-const char* WIFI_PASSWORD = "REDACTED__";
+const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 ```
-No changes needed unless the network changes.
+Do not commit the real password.
 
 **If college Wi-Fi blocks ESP32 ↔ laptop communication** (client/AP
 isolation or a captive portal login page — both are common on
@@ -243,8 +243,8 @@ If you still want/need the hotspot fallback:
 7. Open `esp32_node_2/node_2.ino`, select its port, **Upload**.
 8. Confirm `[NODE_2] Wi-Fi connected. IP: ...` in Serial Monitor.
 
-(Only the `NODE_ID` constant differs between the two files — you do
-not need to edit anything before flashing either one.)
+(Only the `NODE_ID` constant differs between the two files — apart
+from the Wi-Fi password, there is nothing to edit before flashing.)
 
 <a id="8-starting-the-flask-server-on-cachyos"></a>
 

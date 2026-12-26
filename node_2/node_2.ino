@@ -25,7 +25,7 @@
 
 // --------------------------- NETWORK ------------------------------
 static const char* WIFI_SSID     = "Amrita_CHN2";
-static const char* WIFI_PASSWORD = "REDACTED__";
+static const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
 static const char* SERVER_IP = "11.12.10.198";
 static const uint16_t SERVER_PORT = 5000;
