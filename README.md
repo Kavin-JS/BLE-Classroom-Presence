@@ -1,4 +1,9 @@
-# Multi-Node BLE-Based Classroom Presence Verification System
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg">
+    <img src=".github/readme/light/hero.svg" alt="BLE Presence: Two ESP32 nodes agree on who is in the room." width="100%">
+  </picture>
+</p>
 
 Two ESP32 nodes scan for registered BLE advertisements, report detections
 and heartbeats to a Flask server on the laptop, which applies rule-based,
@@ -17,12 +22,52 @@ BLE-Classroom-Presence/
 └── README.md
 ```
 
+> **Attendance rule:** attendance is now decided over the whole class, as described in [CHANGES.md](CHANGES.md). Sections 12 and 15 below describe the earlier rule.
+
 No files are missing from what your project spec requires. Nothing extra
 was added beyond what's needed to make this runnable and testable.
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/stats.svg">
+    <img src=".github/readme/light/stats.svg" alt="2 nodes must agree; 3 detections per node; 30 s rolling window; 75% presence to pass" width="100%">
+  </picture>
+</p>
 
-## 1. Arduino IDE library requirements
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-1.svg">
+    <img src=".github/readme/light/card-1.svg" alt="Whole-class presence: A check runs every 10 seconds. Leaving partway through can mean ABSENT." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-2.svg">
+    <img src=".github/readme/light/card-2.svg" alt="Network faults are skipped: If a node goes silent, checks pause and nobody loses attendance." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-3.svg">
+    <img src=".github/readme/light/card-3.svg" alt="Live dashboard: State, timeline and percentage per student, with CSV export." width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/card-4.svg">
+    <img src=".github/readme/light/card-4.svg" alt="Rule-based decision: RSSI is shown as evidence and never decides presence." width="49%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/flow.svg">
+    <img src=".github/readme/light/flow.svg" alt="From a phone to an attendance row: Phone advert, then ESP32 x 2, then Flask rules, then CSV + dashboard" width="100%">
+  </picture>
+</p>
+
+<a id="1-arduino-ide-library-requirements"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-01.svg">
+    <img src=".github/readme/light/h-01.svg" alt="1. Arduino IDE library requirements" width="100%">
+  </picture>
+</p>
 
 You need **no extra libraries**. Everything used (`WiFi.h`, `HTTPClient.h`,
 `BLEDevice.h`, `BLEUtils.h`, `BLEScan.h`, `BLEAdvertisedDevice.h`) ships
@@ -34,7 +79,14 @@ package via:
 2. **Tools → Board → Boards Manager** → search "esp32" → install
    **esp32 by Espressif Systems**.
 
-## 2. ESP32 board settings (Arduino IDE)
+<a id="2-esp32-board-settings-arduino-ide"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-02.svg">
+    <img src=".github/readme/light/h-02.svg" alt="2. ESP32 board settings (Arduino IDE)" width="100%">
+  </picture>
+</p>
 
 For each upload:
 
@@ -49,7 +101,14 @@ For each upload:
 | Core Debug Level | None |
 | Port | your board's `/dev/ttyUSB0` or `/dev/ttyACM0` (check with `ls /dev/tty*` before/after plugging in) |
 
-## 3. Exact LED wiring
+<a id="3-exact-led-wiring"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-03.svg">
+    <img src=".github/readme/light/h-03.svg" alt="3. Exact LED wiring" width="100%">
+  </picture>
+</p>
 
 Identical wiring on **both** nodes. For each LED: `GPIO pin → 220–330Ω
 resistor → LED long leg (anode) → LED short leg (cathode) → GND`.
@@ -84,7 +143,14 @@ These states never conflict with BLE scanning because all LED writes
 are plain `digitalWrite()` calls with no `delay()` in the scan path —
 timing is handled with `millis()` comparisons only.
 
-## 4. Exact nRF Connect configuration (per phone)
+<a id="4-exact-nrf-connect-configuration-per-phone"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-04.svg">
+    <img src=".github/readme/light/h-04.svg" alt="4. Exact nRF Connect configuration (per phone)" width="100%">
+  </picture>
+</p>
 
 1. Install **nRF Connect for Mobile** (Nordic Semiconductor) from the
    Play Store / App Store.
@@ -109,7 +175,14 @@ timing is handled with `millis()` comparisons only.
    bug in your code, and is worth mentioning if your professor asks
    about practical deployment constraints.
 
-## 5. Wi-Fi configuration
+<a id="5-wi-fi-configuration"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-05.svg">
+    <img src=".github/readme/light/h-05.svg" alt="5. Wi-Fi configuration" width="100%">
+  </picture>
+</p>
 
 Already hardcoded in both `.ino` files:
 ```cpp
@@ -152,7 +225,14 @@ If you still want/need the hotspot fallback:
    files to match.
 4. Re-flash both nodes. No server-side changes needed.
 
-## 6–7. Flashing Node 1 and Node 2
+<a id="67-flashing-node-1-and-node-2"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-06.svg">
+    <img src=".github/readme/light/h-06.svg" alt="6–7. Flashing Node 1 and Node 2" width="100%">
+  </picture>
+</p>
 
 1. Connect ESP32 #1 via USB-C.
 2. Open `esp32_node_1/node_1.ino` in Arduino IDE.
@@ -167,7 +247,14 @@ If you still want/need the hotspot fallback:
 (Only the `NODE_ID` constant differs between the two files — you do
 not need to edit anything before flashing either one.)
 
-## 8. Starting the Flask server on CachyOS
+<a id="8-starting-the-flask-server-on-cachyos"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-07.svg">
+    <img src=".github/readme/light/h-07.svg" alt="8. Starting the Flask server on CachyOS" width="100%">
+  </picture>
+</p>
 
 ```bash
 cd BLE-Classroom-Presence/laptop_server
@@ -189,7 +276,14 @@ Make sure your laptop's firewall allows inbound connections on port
 `firewalld`: `sudo firewall-cmd --add-port=5000/tcp --permanent &&
 sudo firewall-cmd --reload`).
 
-## 9. Accessing the dashboard
+<a id="9-accessing-the-dashboard"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-08.svg">
+    <img src=".github/readme/light/h-08.svg" alt="9. Accessing the dashboard" width="100%">
+  </picture>
+</p>
 
 From the laptop itself: **http://localhost:5000/**
 From any device on the same network: **http://11.12.10.198:5000/**
@@ -197,7 +291,14 @@ From any device on the same network: **http://11.12.10.198:5000/**
 It auto-refreshes node/device status every 2 seconds and attendance
 history every 4 seconds — no manual refresh needed during a demo.
 
-## 10. Node-by-node testing
+<a id="10-node-by-node-testing"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-09.svg">
+    <img src=".github/readme/light/h-09.svg" alt="10. Node-by-node testing" width="100%">
+  </picture>
+</p>
 
 1. Start the Flask server first.
 2. Power **only Node 1**. Confirm on the dashboard: Node 1 shows
@@ -208,7 +309,14 @@ history every 4 seconds — no manual refresh needed during a demo.
    `ATTEND-KAVIN` climb and its RSSI populate on the dashboard.
 5. Repeat with only Node 2 powered.
 
-## 11. Complete two-node testing
+<a id="11-complete-two-node-testing"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-10.svg">
+    <img src=".github/readme/light/h-10.svg" alt="11. Complete two-node testing" width="100%">
+  </picture>
+</p>
 
 1. Power both nodes, confirm both show **online**.
 2. Place the test phone roughly between both nodes, advertising
@@ -219,7 +327,14 @@ history every 4 seconds — no manual refresh needed during a demo.
    3) within `PRESENCE_WINDOW_SECONDS` (default 30s), the device's
    badge should flip to **PRESENT**.
 
-## 12. Attendance testing
+<a id="12-attendance-testing"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-11.svg">
+    <img src=".github/readme/light/h-11.svg" alt="12. Attendance testing" width="100%">
+  </picture>
+</p>
 
 1. Once a device shows **PRESENT**, check `data/attendance.csv` — a
    new row should appear with student ID, date, time, both nodes'
@@ -232,7 +347,14 @@ history every 4 seconds — no manual refresh needed during a demo.
    the system date, if your setup allows) to confirm a new row is
    created the following day.
 
-## 13. Troubleshooting
+<a id="13-troubleshooting"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-12.svg">
+    <img src=".github/readme/light/h-12.svg" alt="13. Troubleshooting" width="100%">
+  </picture>
+</p>
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
@@ -244,7 +366,14 @@ history every 4 seconds — no manual refresh needed during a demo.
 | Dashboard shows blank/error | Server not running, or wrong IP typed in browser | Confirm `python3 server.py` is running and note the exact IP it prints |
 | CSV has duplicate rows for the same student same day | Should not happen with default logic — if it does, check that both node clocks/server weren't restarted mid-test (restarting the server clears `attendance_recorded` in memory) | Restart server only between demo sessions, not during one |
 
-## 14. Final deployment checklist
+<a id="14-final-deployment-checklist"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-13.svg">
+    <img src=".github/readme/light/h-13.svg" alt="14. Final deployment checklist" width="100%">
+  </picture>
+</p>
 
 - [ ] Both `.ino` files flashed, each printing its own Wi-Fi IP over Serial
 - [ ] Both boards' LEDs wired per Section 3
@@ -255,7 +384,14 @@ history every 4 seconds — no manual refresh needed during a demo.
 - [ ] Full walk-through test (Section 11–12) completed at least once before the actual demo
 - [ ] Fallback hotspot credentials ready in case college Wi-Fi has client isolation (Section 5)
 
-## 15. Viva explanation — how the complete system works
+<a id="15-viva-explanation--how-the-complete-system-works"></a>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/h-14.svg">
+    <img src=".github/readme/light/h-14.svg" alt="15. Viva explanation — how the complete system works" width="100%">
+  </picture>
+</p>
 
 **End-to-end flow:** A phone advertises a fixed BLE "Local Name"
 (`ATTEND-KAVIN` / `ATTEND-STUDENT2`) via nRF Connect. Both ESP32 nodes
