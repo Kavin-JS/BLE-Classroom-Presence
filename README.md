@@ -423,6 +423,6 @@ carrying it, so it does not detect phone-sharing.
 ---
 
 <p align="center">
-  Built by me, <a href="https://github.com/Kavin-JS">Kavin J S</a> with a teammate.<br>
+  Marked PRESENT: <a href="https://github.com/Kavin-JS">Kavin J S</a>. Both nodes agree.<br>
   <a href="https://kavinjs.me">Portfolio</a> · <a href="https://www.linkedin.com/in/kavinjs/">LinkedIn</a> · <a href="https://leetcode.com/u/kavinjs/">LeetCode</a> · <a href="mailto:kavinjs.dev@gmail.com">Email</a>
 </p>
