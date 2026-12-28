@@ -5,6 +5,12 @@
   </picture>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Live dashboard with two nodes and two demo students" width="100%">
+</p>
+
+<p align="center"><sub>The live dashboard. Both nodes and students here are simulated.</sub></p>
+
 I built this classroom presence system with a teammate as our embedded systems capstone.
 Two ESP32 nodes scan for registered BLE advertisements, report detections
 and heartbeats to a Flask server on the laptop, which applies rule-based,
