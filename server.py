@@ -8,9 +8,9 @@ moment.
 
   * Every CHECK_INTERVAL_SEC seconds the server runs a presence check for each
     registered device. A device is "in range" for that check when the live
-    rule holds: at least MIN_DETECTIONS_PER_NODE detections from each node
-    within the last PRESENCE_WINDOW seconds.
-  * If a required node is offline (no heartbeat) or the server has just
+    rule holds: at least MIN_NODES_AGREE nodes each have at least
+    MIN_DETECTIONS_PER_NODE detections in the last PRESENCE_WINDOW seconds.
+  * If too few nodes are online to reach agreement (no heartbeat) or the server has just
     resumed after a restart, the check is SKIPPED for everyone. A network
     problem never counts against a student.
   * When the class ends, each student gets a final status:
@@ -54,6 +54,7 @@ DATA_DIR.mkdir(exist_ok=True)
 
 CSV_FILE = DATA_DIR / "attendance.csv"
 STATE_FILE = DATA_DIR / "session_state.json"
+TRACE_FILE = DATA_DIR / "trace.csv"
 
 # ============================================================
 # NETWORK / LIVE-DETECTION CONFIGURATION
@@ -68,8 +69,8 @@ PRESENCE_WINDOW = 30
 # Detections needed from a node inside the window for it to "see" the device.
 MIN_DETECTIONS_PER_NODE = 3
 
-# Both ESP32 nodes must independently see the device.
-REQUIRE_BOTH_NODES = True
+# At least this many of the nodes in NODE_IDS must independently see the device.
+MIN_NODES_AGREE = 2
 
 # A node whose last heartbeat is older than this is treated as "not
 # reporting" and attendance checks are skipped. This is deliberately shorter
@@ -88,7 +89,7 @@ CHECK_INTERVAL_SEC = 10
 MIN_PRESENCE_PERCENT = 75
 
 # Leaving for this long in a row (after arriving) marks the student ABSENT.
-MAX_CONTINUOUS_ABSENCE_SEC = 30
+MAX_CONTINUOUS_ABSENCE_SEC = 300
 
 # Optional: end the class automatically after this many minutes.
 # None = the class only ends when you press "End class" on the dashboard.
@@ -113,7 +114,9 @@ REGISTERED_DEVICES = {
     },
 }
 
+# Add "NODE_3" and so on here for more nodes. The dashboard draws the first two.
 NODE_IDS = ("NODE_1", "NODE_2")
+assert 1 <= MIN_NODES_AGREE <= len(NODE_IDS)
 
 CSV_HEADER = [
     "class_started",
@@ -265,6 +268,19 @@ def initialize_csv():
         csv.writer(f).writerow(CSV_HEADER)
 
 
+def log_trace_locked(now, kind, node_id, device="", rssi=""):
+    """Append one raw observation, so a field trial can be re-analysed later."""
+    try:
+        is_new = not TRACE_FILE.exists()
+        with open(TRACE_FILE, "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            if is_new:
+                writer.writerow(["time", "kind", "node_id", "device_name", "rssi"])
+            writer.writerow([now.isoformat(timespec="milliseconds"), kind, node_id, device, rssi])
+    except OSError as exc:
+        print(f"[TRACE] could not write: {exc}")
+
+
 # ============================================================
 # LIVE DETECTION LOGIC
 # ============================================================
@@ -285,17 +301,12 @@ def prune_detections_locked(now):
 def live_counts_locked(device, now):
     prune_detections_locked(now)
     per_node = detections.get(device, {})
-    return (
-        len(per_node.get("NODE_1", [])),
-        len(per_node.get("NODE_2", [])),
-    )
+    return {n: len(per_node.get(n, [])) for n in NODE_IDS}
 
 
 def in_range_locked(device, now):
-    n1, n2 = live_counts_locked(device, now)
-    ok1 = n1 >= MIN_DETECTIONS_PER_NODE
-    ok2 = n2 >= MIN_DETECTIONS_PER_NODE
-    return (ok1 and ok2) if REQUIRE_BOTH_NODES else (ok1 or ok2)
+    counts = live_counts_locked(device, now).values()
+    return sum(c >= MIN_DETECTIONS_PER_NODE for c in counts) >= MIN_NODES_AGREE
 
 
 def refresh_nodes_locked(now):
@@ -331,7 +342,7 @@ def node_usable_locked(node_id, now):
 
 def required_nodes_ok_locked(now):
     usable = [node_usable_locked(n, now) for n in NODE_IDS]
-    return all(usable) if REQUIRE_BOTH_NODES else any(usable)
+    return sum(usable) >= MIN_NODES_AGREE
 
 
 # ============================================================
@@ -425,7 +436,7 @@ def run_presence_check():
             if in_range_locked(device, now):
                 if st["first_present"] is None:
                     st["first_present"] = now
-                    pending_events.append(("arrived", f"{meta['name']} arrived (heard by both nodes)"))
+                    pending_events.append(("arrived", f"{meta['name']} arrived (heard by {MIN_NODES_AGREE} nodes)"))
                 if st["left"]:
                     st["left"] = False
                     pending_events.append(("returned", f"{meta['name']} is back in range"))
@@ -620,6 +631,7 @@ def heartbeat():
             "free_heap": data.get("free_heap"),
             "last_heartbeat": to_iso(now),
         })
+        log_trace_locked(now, "heartbeat", node_id, rssi=data.get("wifi_rssi"))
 
     if not was_online:
         push_event("node", f"{node_id} came online ({data.get('ip', '?')})")
@@ -653,21 +665,22 @@ def detection():
         prune_detections_locked(now)
         detections.setdefault(device_name, {}).setdefault(node_id, []).append(now)
         last_seen_at[device_name] = now
+        log_trace_locked(now, "detection", node_id, device_name, rssi)
 
         if isinstance(rssi, (int, float)):
             rssi_history.setdefault(device_name, {}).setdefault(
                 node_id, deque(maxlen=RSSI_HISTORY_LENGTH)
             ).append(int(rssi))
 
-        n1, n2 = live_counts_locked(device_name, now)
+        counts = live_counts_locked(device_name, now)
 
-    print(f"[DETECTION] {node_id} | {device_name} | RSSI={rssi} | live N1={n1} N2={n2}")
+    print(f"[DETECTION] {node_id} | {device_name} | RSSI={rssi} | live {counts}")
     return jsonify({
         "status": "ok",
         "node_id": node_id,
         "device_name": device_name,
-        "node_1_count": n1,
-        "node_2_count": n2,
+        "node_1_count": counts.get("NODE_1", 0),
+        "node_2_count": counts.get("NODE_2", 0),
     })
 
 
@@ -727,7 +740,7 @@ def status():
             "server_uptime_sec": int((now - SERVER_START_TIME).total_seconds()),
             "presence_window_sec": PRESENCE_WINDOW,
             "min_detections": MIN_DETECTIONS_PER_NODE,
-            "require_both_nodes": REQUIRE_BOTH_NODES,
+            "min_nodes_agree": MIN_NODES_AGREE,
             "registered_total": len(REGISTERED_DEVICES),
             "class": class_info_locked(now),
         }
@@ -750,7 +763,7 @@ def get_attendance():
     with lock:
         for device, meta in REGISTERED_DEVICES.items():
             st = students[device]
-            n1, n2 = live_counts_locked(device, now)
+            counts = live_counts_locked(device, now)
             in_range = in_range_locked(device, now)
             status_now, reason, pct, longest = evaluate_student(st)
 
@@ -779,8 +792,8 @@ def get_attendance():
                 "device_name": device,
                 "name": meta["name"],
                 "roll_no": meta["roll_no"],
-                "node_1_detections": n1,
-                "node_2_detections": n2,
+                "node_1_detections": counts.get("NODE_1", 0),
+                "node_2_detections": counts.get("NODE_2", 0),
                 "in_range": in_range,
                 "state": state,
                 "projected_status": status_now,
@@ -927,7 +940,7 @@ if __name__ == "__main__":
     print(f"Server: {HOST}:{PORT}")
     print(f"Registered devices: {len(REGISTERED_DEVICES)}")
     print(f"Live rule: {MIN_DETECTIONS_PER_NODE} detections/node in {PRESENCE_WINDOW}s"
-          f" (both nodes required: {REQUIRE_BOTH_NODES})")
+          f" ({MIN_NODES_AGREE} of {len(NODE_IDS)} nodes must agree)")
     print(f"Attendance: check every {CHECK_INTERVAL_SEC}s, present if in range "
           f">= {MIN_PRESENCE_PERCENT}% and never out of range "
           f">= {MAX_CONTINUOUS_ABSENCE_SEC}s in a row")

@@ -33,6 +33,10 @@ BLE-Classroom-Presence/
 
 I kept it to what is needed to run and test the system.
 
+**Paper and evaluation:** the conference paper is in [paper/](paper/paper.pdf). The simulator behind its results is in
+[evaluation/](evaluation/), along with a replay of public BLE recordings
+([real_radio.py](evaluation/real_radio.py)) and a [protocol for a real classroom trial](evaluation/FIELD_TRIAL.md).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/stats.svg">
