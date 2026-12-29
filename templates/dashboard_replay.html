@@ -467,7 +467,7 @@
 
     events = [];
     addEvent("class", "Previous class ended: 1 present, 1 absent");
-    addEvent("left", "Student 2 left the classroom; neither node detects him now");
+    addEvent("left", "Student 2 left the classroom; neither node detects them now");
     addEvent("node", "NODE_1 and NODE_2 are online");
     savedHistory = [
       {
@@ -492,7 +492,7 @@
 
   // The replay changes data only; the dashboard markup/styles remain untouched.
   // Checks 1-2 visibly build 1/3 then 2/3 detections; both nodes reach 3/3 on check 3.
-  // After check 11, NODE_2 stops detecting Student 2 while NODE_1 continues to hear him
+  // After check 11, NODE_2 stops detecting Student 2 while NODE_1 continues to hear them
   // for checks 12-14. Starting at check 15, NODE_1 also stops detecting Student 2.
   // Kavin remains detected by both nodes throughout.
   function replayCheck() {
@@ -508,10 +508,10 @@
 
     const checkNo = session.checks_total;
     if (checkNo === 12) {
-      addEvent("node", "NODE_2 no longer detects ATTEND-STUDENT2; NODE_1 still detects him");
+      addEvent("node", "NODE_2 no longer detects ATTEND-STUDENT2; NODE_1 still detects them");
     }
     if (checkNo === 15) {
-      addEvent("node", "NODE_1 also stops detecting ATTEND-STUDENT2; neither node detects him now");
+      addEvent("node", "NODE_1 also stops detecting ATTEND-STUDENT2; neither node detects them now");
     }
 
     for (const d of DEVICE_INFO) {
