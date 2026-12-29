@@ -11,7 +11,7 @@
 
 <p align="center"><sub>The live dashboard. Both nodes and students here are simulated.</sub></p>
 
-I built this classroom presence system with a teammate as our embedded systems capstone.
+I built this classroom presence system as my embedded systems capstone. A teammate contributed one ESP32 board and LEDs.
 Two ESP32 nodes scan for registered BLE advertisements, report detections
 and heartbeats to a Flask server on the laptop, which applies rule-based,
 time-window presence verification (no ML, no majority voting) and logs
