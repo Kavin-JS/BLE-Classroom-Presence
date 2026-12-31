@@ -521,6 +521,14 @@ def finalize_class(auto=False):
             saved = False
             error = str(exc)
             print(f"[CSV] could not write attendance: {exc}")
+            # The log is often locked by a spreadsheet: keep the rows in a second file.
+            backup = DATA_DIR / f"attendance_unsaved_{now:%Y%m%d_%H%M%S}.csv"
+            try:
+                with open(backup, "w", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerows([CSV_HEADER, *rows])
+                error += f" (rows written to {backup.name})"
+            except OSError as backup_exc:
+                print(f"[CSV] could not write backup: {backup_exc}")
 
         save_state_locked()
 
