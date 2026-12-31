@@ -415,7 +415,7 @@ function renderNode(el, id, label, info) {
     (online ? "Online" : (info.last_heartbeat ? "Offline" : "Waiting")) + "</span></div>" +
     '<dl class="facts">' +
     "<dt>Address</dt><dd>" + esc(info.ip || "not reported") + "</dd>" +
-    "<dt>Wi-Fi signal</dt><dd>" + wifiBars(info.wifi_rssi) + (info.wifi_rssi !== null && info.wifi_rssi !== undefined ? info.wifi_rssi + " dBm" : "unknown") + "</dd>" +
+    "<dt>Wi-Fi signal</dt><dd>" + wifiBars(info.wifi_rssi) + (info.wifi_rssi !== null && info.wifi_rssi !== undefined ? esc(info.wifi_rssi) + " dBm" : "unknown") + "</dd>" +
     "<dt>Last heartbeat</dt><dd>" + (hb === null || hb === undefined ? "never" : fmtAge(hb)) + "</dd>" +
     "<dt>Running for</dt><dd>" + fmtDuration(info.uptime_sec) + "</dd>" +
     "<dt>Free memory</dt><dd>" + (info.free_heap ? Math.round(info.free_heap / 1024) + " KB" : "unknown") + "</dd>" +
