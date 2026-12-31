@@ -6,20 +6,24 @@
 <title>Classroom presence</title>
 <style>
   :root {
-    --ground: #e9efee;
+    --ground: #e3dcc6;
     --grid: #d6e0de;
-    --paper: #fbfcfb;
-    --ink: #18242b;
-    --ink-soft: #52646d;
-    --line: #c9d5d3;
+    --paper: #fbf8ee;
+    --ink: #17204a;
+    --ink-soft: #4c5270;
+    --line: #c3c8da;
     --n1: #2a5bd7;
     --n2: #c4327d;
-    --ok: #1c7c54;
-    --ok-bg: #dcf0e6;
-    --warn: #a4530a;
-    --warn-bg: #fbe9d3;
-    --bad: #b3261e;
-    --bad-bg: #f9dcd9;
+    --ok: #14633c;
+    --ok-bg: #dbeedd;
+    --warn: #8a4606;
+    --warn-bg: #f8e6c4;
+    --bad: #a9221b;
+    --bad-bg: #f6dad2;
+    --cloth: #1b2a6b;
+    --margin: #c8372d;
+    --tall: "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", "Noto Sans", sans-serif;
+    --mono: "JetBrains Mono", "Liberation Mono", Consolas, monospace;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
@@ -92,7 +96,7 @@
   .headline { font-family: var(--serif); font-size: 30px; line-height: 1.15; margin: 0; }
   .headline-sub { display: block; font-family: var(--sans); font-size: 14px; color: var(--ink-soft); margin-top: 8px; }
 
-  .node {
+  article.node {
     background: var(--paper); border: 1.5px solid var(--line);
     border-top: 5px solid var(--nc); padding: 12px 14px 12px;
   }
@@ -232,6 +236,74 @@
     .toast { animation: none; }
     svg.link .wire { transition: none; }
   }
+
+  /* ---------- register look ---------- */
+  body { background: var(--ground); }
+  .wrap { padding-top: 16px; }
+  .mast {
+    background: var(--cloth); color: #f6f1e1; padding: 28px 30px 24px 42px; border: 0;
+    border-radius: 4px 14px 14px 4px; box-shadow: inset 14px 0 0 #101a47, inset 17px 0 0 #f6f1e140;
+  }
+  .mast h1 { font: 900 clamp(44px, 7.5vw, 92px)/.86 var(--tall); font-stretch: condensed; text-transform: uppercase; }
+  .mast p { color: #d7dcf2; margin-top: 12px; }
+  .clock { font: 700 34px/1 var(--mono); }
+  .session { color: #d7dcf2; }
+  .mast button:focus-visible, .mast a:focus-visible { outline-color: #fff; }
+  .btn {
+    min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 20px;
+    border: 2px solid var(--ink); border-radius: 99px; background: transparent;
+  }
+  .mast .btn { color: #f6f1e1; border-color: #f6f1e1; }
+  .mast .btn:hover, .mast .btn.primary { background: #f6f1e1; color: var(--cloth); }
+  .mast .btn.primary:hover { background: #fff; border-color: #fff; }
+  .mast .btn.danger { border-color: #ffb4ab; color: #ffb4ab; }
+  .mast .btn.danger:hover { background: #ffb4ab; color: #4a0d08; }
+  .banner { border: 2px solid currentColor; border-radius: 0; }
+
+  .summary { gap: 16px; }
+  .headline { font: 900 clamp(40px, 4.6vw, 62px)/.92 var(--tall); font-stretch: condensed; text-transform: uppercase;
+    border-top: 6px double var(--ink); padding-top: 14px; }
+  .headline-sub { font-weight: 400; text-transform: none; font-stretch: normal; }
+  article.node { border: 2px solid var(--ink); border-top: 12px solid var(--nc); border-radius: 0; }
+  .node.off { border-top-color: #8d897c; background: #e8e3d2; }
+  .node h2, .panel h2 { font: 900 26px/1 var(--tall); font-stretch: condensed; text-transform: uppercase; }
+  dl.facts dd, .feed time, td.num, .who span { font-family: var(--mono); }
+  dl.facts > * { border-bottom: 1px solid var(--line); }
+  dl.facts { gap: 3px 0; }
+  dl.facts dt { padding-right: 12px; }
+
+  .panel { border: 2px solid var(--ink); border-radius: 0; padding: 18px 20px 20px; }
+  .panel h2 { margin-bottom: 6px; }
+  .section { padding-left: 46px; background: linear-gradient(90deg, transparent 28px, var(--margin) 28px 30px, transparent 30px 33px, var(--margin) 33px 34px, transparent 34px) var(--paper); }
+  .student { border-top: 2px solid var(--line); padding: 18px 0; }
+  .who b { font: 900 28px/1 var(--tall); font-stretch: condensed; text-transform: uppercase; margin-bottom: 4px; }
+  .badge {
+    border-radius: 4px; border: 3px double currentColor; background: none; text-transform: uppercase;
+    font: 900 17px/1.2 var(--tall); font-stretch: condensed; letter-spacing: .08em; transform: rotate(-4deg);
+  }
+  .badge.ok, .badge.no, .badge.live, .badge.bad { background: transparent; }
+  .tl { border-bottom-color: var(--ink); }
+  .tl i { border-radius: 0; }
+  th { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .04em; border-bottom: 4px double var(--ink); }
+  td { border-bottom-color: var(--line); }
+  .toast { border-radius: 0; }
+  dialog { border-radius: 4px; border-width: 3px; }
+  dialog h3 { font: 900 30px/1 var(--tall); font-stretch: condensed; text-transform: uppercase; }
+  .mast-right { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+    gap: 10px 20px; border-top: 1px solid #f6f1e155; padding-top: 16px; }
+  .mast-right .actions { margin-left: auto; }
+  .feed li.empty { display: block; }
+  .stage > * { min-width: 0; }
+  #diagram { overflow-x: auto; }
+  svg.link { min-width: 540px; }
+  @media (max-width: 600px) { .mast-right .actions { margin-left: 0; width: 100%; } }
+  @media (max-width: 600px) {
+    .wrap { padding: 10px 10px 40px; }
+    .mast { padding: 22px 18px 20px 30px; }
+    .actions .btn { flex: 1 1 auto; }
+    .section { padding-left: 34px; background: linear-gradient(90deg, transparent 18px, var(--margin) 18px 20px, transparent 20px) var(--paper); }
+  }
+  @media (prefers-reduced-motion: reduce) { .badge { transform: none; } }
 </style>
 </head>
 <body>
@@ -463,7 +535,7 @@ function renderDiagram() {
   const box = (x, label, info, color) => {
     const on = info && info.online;
     return '<rect class="nodebox" x="' + x + '" y="14" width="' + nb + '" height="' + (H - 28) + '" rx="6" ' +
-      'fill="' + (on ? "#fbfcfb" : "#eef1f0") + '" stroke="' + (on ? color : "#9aa8ad") + '"/>' +
+      'fill="' + (on ? "#fbf8ee" : "#e8e3d2") + '" stroke="' + (on ? color : "#9aa8ad") + '"/>' +
       '<text x="' + (x + nb / 2) + '" y="42" text-anchor="middle" font-size="18" font-weight="700" ' +
       'style="fill:' + (on ? color : "#7b8a90") + '">' + label + "</text>" +
       '<text class="muted" x="' + (x + nb / 2) + '" y="60" text-anchor="middle" font-size="12.5">' + (on ? "online" : "offline") + "</text>";
