@@ -1,112 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BLE classroom presence · Kavin J S</title><meta name="description" content="Two ESP32 nodes and a Flask server that decide attendance over the whole class, not one check-in."><link rel="icon" href="data:,">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;800&display=swap">
-<style>
-:root{--blue:#2a5bd7;--pink:#d6246e;--ink:#11183a;--paper:#fbf7e8;--yellow:#ffd028;--d:"Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}html{scroll-behavior:smooth}
-body{background:var(--paper);color:var(--ink);font:400 22px/1.5 "Sofia Sans",system-ui,sans-serif}
-img,svg{max-width:100%;height:auto;display:block}
-.wrap{max-width:1320px;margin:auto;padding:0 clamp(20px,4vw,48px)}
-h1,h2{font-family:var(--d);font-weight:900;text-transform:uppercase}
-h2{font-size:clamp(60px,9vw,136px);line-height:.9;text-wrap:balance;margin-bottom:28px}
-p{max-width:58ch}
-a{color:inherit}a:focus-visible,button:focus-visible{outline:4px solid var(--ink);outline-offset:3px;position:relative;z-index:1}
-header a:focus-visible,.dark a:focus-visible{outline-color:var(--yellow)}
-.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
-.btn{display:inline-flex;align-items:center;min-height:60px;padding:0 28px;border-radius:999px;font-weight:800;text-decoration:none;border:3px solid currentColor;transition:transform .15s}
-.btn:hover{transform:translateY(-3px)}.btn.fill{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
-header{background:var(--blue);color:#fff;min-height:100svh;display:grid;align-items:center;padding:40px 0}
-header .wrap{width:100%;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:40px;align-items:center}
-h1{font-size:clamp(100px,min(13.5vw,19vh),220px);line-height:.86}h1 span{display:block;white-space:nowrap}
-header p{margin-top:28px;font-size:clamp(22px,1.9vw,27px);max-width:30ch}
-.room{width:100%;border-radius:12px}.room text{font:900 40px var(--d);fill:var(--ink)}
-.ring{opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 2.7s linear infinite}@keyframes ring{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
-.walker{transform:translate(625px,325px);animation:walk 9s ease-in-out infinite}@keyframes walk{0%,25%{transform:translate(625px,325px)}55%{transform:translate(780px,325px)}80%,100%{transform:translate(1000px,325px)}}
-section{padding:clamp(72px,9vw,140px) 0}
-.presets{display:flex;flex-wrap:wrap;gap:12px;margin:36px 0 24px}
-.presets button{font:800 20px "Sofia Sans",sans-serif;min-height:52px;padding:0 22px;border-radius:999px;border:3px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
-.presets button:hover{background:var(--ink);color:var(--paper)}
-.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border:2px solid var(--ink);user-select:none;touch-action:manipulation}
-.cells button{font:800 clamp(16px,2.4vw,34px)/1 var(--d);aspect-ratio:1.5;border:2px solid var(--ink);cursor:pointer;background:repeating-linear-gradient(45deg,var(--paper) 0 7px,#f3b9d0 7px 12px);color:var(--ink)}
-.cells button[aria-pressed=true]{background:var(--blue);color:#fff}
-.key{margin-top:14px;font-size:19px}
-.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
-.verdicts div{border-top:8px solid var(--ink);padding-top:18px}
-.verdicts b{display:block;font:900 clamp(56px,11vw,168px)/1 var(--d);text-transform:uppercase;color:var(--blue)}.verdicts b.no{color:var(--pink)}
-.rule{background:var(--yellow)}
-.rule ol{list-style:none}.rule li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:24px;align-items:center;border-top:4px solid var(--ink);padding:26px 0}
-.rule li b{font:900 clamp(56px,7vw,108px)/1 var(--d);text-transform:uppercase}.rule li p{font-size:clamp(22px,2.1vw,30px);max-width:38ch}
-.dash img{margin-top:40px;border:3px solid var(--ink)}
-.broke{background:var(--pink);color:#fff}
-.broke ul{list-style:none}.broke li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 40px;align-items:center;border-top:4px solid #fff;padding:20px 0}
-.broke b{font:900 clamp(130px,18vw,260px)/.9 var(--d);white-space:nowrap}.broke li p{font-size:clamp(22px,2.4vw,34px);line-height:1.35;max-width:28ch}
-.broke>.wrap>p{margin-top:28px}
-.dark{background:var(--ink);color:var(--paper)}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin:12px 0 0}.cols h3{font:900 52px/1 var(--d);text-transform:uppercase;color:var(--yellow);margin-bottom:12px}
-pre{background:var(--ink);color:var(--paper);padding:28px;font:400 clamp(16px,1.6vw,20px)/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 28px}
-footer{background:var(--blue);color:#fff;padding:64px 0}
-@media(max-width:900px){header .wrap,.rule li,.broke li,.cols{grid-template-columns:minmax(0,1fr)}h1{font-size:clamp(100px,34vw,220px)}.room text{font-size:60px}}
-@media(max-width:600px){.cells{grid-template-columns:repeat(5,minmax(0,1fr))}.cells button{font-size:28px}.verdicts{grid-template-columns:1fr}.verdicts b{font-size:104px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.ring{opacity:.35}}
-</style></head><body>
-<header><div class="wrap"><div><h1><span>Still</span> <span>in the</span> <span>room?</span></h1>
-<p>A single check-in still counts a student as present if they walk out five minutes later. My system keeps checking for the phone for the whole class.</p>
-<div class="actions"><a class="btn fill" href="demo/replay/">Watch the simulation</a><a class="btn" href="https://github.com/Kavin-JS/BLE-Classroom-Presence/blob/main/paper/paper.pdf">Read the paper (PDF)</a></div></div>
-<svg class="room" viewBox="0 0 900 720" role="img" aria-label="Diagram of a classroom with two receiver nodes in opposite corners. A student's phone walks out of the door.">
-<defs><clipPath id="in"><rect x="20" y="20" width="860" height="680"/></clipPath></defs>
-<rect x="20" y="20" width="860" height="680" fill="#fbf7e8"/>
-<g clip-path="url(#in)" fill="none" stroke-width="9"><circle class="ring" style="animation-delay:0.0s" cx="130" cy="110" r="330" stroke="#2a5bd7"/><circle class="ring" style="animation-delay:0.9s" cx="130" cy="110" r="330" stroke="#2a5bd7"/><circle class="ring" style="animation-delay:1.8s" cx="130" cy="110" r="330" stroke="#2a5bd7"/><circle class="ring" style="animation-delay:0.0s" cx="770" cy="620" r="330" stroke="#d6246e"/><circle class="ring" style="animation-delay:0.9s" cx="770" cy="620" r="330" stroke="#d6246e"/><circle class="ring" style="animation-delay:1.8s" cx="770" cy="620" r="330" stroke="#d6246e"/></g>
-<path d="M880 260V20H20V700H880V390" fill="none" stroke="#11183a" stroke-width="18"/>
-<rect x="300" y="44" width="340" height="26" fill="#11183a"/>
-<g fill="#e6ddc0" stroke="#11183a" stroke-width="4"><rect x="150" y="210" width="92" height="56" rx="6"/><rect x="150" y="325" width="92" height="56" rx="6"/><rect x="150" y="440" width="92" height="56" rx="6"/><rect x="150" y="555" width="92" height="56" rx="6"/><rect x="285" y="210" width="92" height="56" rx="6"/><rect x="285" y="325" width="92" height="56" rx="6"/><rect x="285" y="440" width="92" height="56" rx="6"/><rect x="285" y="555" width="92" height="56" rx="6"/><rect x="420" y="210" width="92" height="56" rx="6"/><rect x="420" y="325" width="92" height="56" rx="6"/><rect x="420" y="440" width="92" height="56" rx="6"/><rect x="420" y="555" width="92" height="56" rx="6"/><rect x="555" y="210" width="92" height="56" rx="6"/><rect x="555" y="325" width="92" height="56" rx="6"/><rect x="555" y="440" width="92" height="56" rx="6"/><rect x="555" y="555" width="92" height="56" rx="6"/><rect x="690" y="210" width="92" height="56" rx="6"/><rect x="690" y="325" width="92" height="56" rx="6"/><rect x="690" y="440" width="92" height="56" rx="6"/></g>
-<g text-anchor="middle"><rect x="84" y="80" width="92" height="60" rx="6" fill="#2a5bd7"/><rect x="112" y="90" width="36" height="32" fill="#11183a"/><path d="M90 80v-10M90 140v10" stroke="#11183a" stroke-width="5"/><path d="M103 80v-10M103 140v10" stroke="#11183a" stroke-width="5"/><path d="M116 80v-10M116 140v10" stroke="#11183a" stroke-width="5"/><path d="M129 80v-10M129 140v10" stroke="#11183a" stroke-width="5"/><path d="M142 80v-10M142 140v10" stroke="#11183a" stroke-width="5"/><path d="M155 80v-10M155 140v10" stroke="#11183a" stroke-width="5"/><path d="M168 80v-10M168 140v10" stroke="#11183a" stroke-width="5"/><text x="130" y="185">Node 1</text><rect x="724" y="590" width="92" height="60" rx="6" fill="#d6246e"/><rect x="752" y="600" width="36" height="32" fill="#11183a"/><path d="M730 590v-10M730 650v10" stroke="#11183a" stroke-width="5"/><path d="M743 590v-10M743 650v10" stroke="#11183a" stroke-width="5"/><path d="M756 590v-10M756 650v10" stroke="#11183a" stroke-width="5"/><path d="M769 590v-10M769 650v10" stroke="#11183a" stroke-width="5"/><path d="M782 590v-10M782 650v10" stroke="#11183a" stroke-width="5"/><path d="M795 590v-10M795 650v10" stroke="#11183a" stroke-width="5"/><path d="M808 590v-10M808 650v10" stroke="#11183a" stroke-width="5"/><text x="770" y="570">Node 2</text></g>
-<g class="walker"><rect x="-22" y="-36" width="44" height="72" rx="9" fill="#ffd028" stroke="#11183a" stroke-width="6"/><circle cy="24" r="4" fill="#11183a"/></g></svg></div></header>
-<main>
-<section><div class="wrap"><h2>Try to skip class</h2><p>Here is a 50 minute class. Tap minutes, or drag across them, to take the student out of the room or bring them back.</p>
-<div class="presets"><button type="button" data-out="6-50">Leaves after five minutes</button><button type="button" data-out="23-26">Four minute break</button><button type="button" data-out="23-27">Five minute break</button><button type="button" data-out="4-6,12-14,20-22,28-30,36-38">Keeps slipping out</button><button type="button" data-out="">Stays all class</button></div>
-<div class="cells" role="group" aria-label="Minutes of the class. Pressed means in the room."><button type="button" aria-pressed="true" aria-label="Minute 1">1</button><button type="button" aria-pressed="true" aria-label="Minute 2">2</button><button type="button" aria-pressed="true" aria-label="Minute 3">3</button><button type="button" aria-pressed="true" aria-label="Minute 4">4</button><button type="button" aria-pressed="true" aria-label="Minute 5">5</button><button type="button" aria-pressed="false" aria-label="Minute 6">6</button><button type="button" aria-pressed="false" aria-label="Minute 7">7</button><button type="button" aria-pressed="false" aria-label="Minute 8">8</button><button type="button" aria-pressed="false" aria-label="Minute 9">9</button><button type="button" aria-pressed="false" aria-label="Minute 10">10</button><button type="button" aria-pressed="false" aria-label="Minute 11">11</button><button type="button" aria-pressed="false" aria-label="Minute 12">12</button><button type="button" aria-pressed="false" aria-label="Minute 13">13</button><button type="button" aria-pressed="false" aria-label="Minute 14">14</button><button type="button" aria-pressed="false" aria-label="Minute 15">15</button><button type="button" aria-pressed="false" aria-label="Minute 16">16</button><button type="button" aria-pressed="false" aria-label="Minute 17">17</button><button type="button" aria-pressed="false" aria-label="Minute 18">18</button><button type="button" aria-pressed="false" aria-label="Minute 19">19</button><button type="button" aria-pressed="false" aria-label="Minute 20">20</button><button type="button" aria-pressed="false" aria-label="Minute 21">21</button><button type="button" aria-pressed="false" aria-label="Minute 22">22</button><button type="button" aria-pressed="false" aria-label="Minute 23">23</button><button type="button" aria-pressed="false" aria-label="Minute 24">24</button><button type="button" aria-pressed="false" aria-label="Minute 25">25</button><button type="button" aria-pressed="false" aria-label="Minute 26">26</button><button type="button" aria-pressed="false" aria-label="Minute 27">27</button><button type="button" aria-pressed="false" aria-label="Minute 28">28</button><button type="button" aria-pressed="false" aria-label="Minute 29">29</button><button type="button" aria-pressed="false" aria-label="Minute 30">30</button><button type="button" aria-pressed="false" aria-label="Minute 31">31</button><button type="button" aria-pressed="false" aria-label="Minute 32">32</button><button type="button" aria-pressed="false" aria-label="Minute 33">33</button><button type="button" aria-pressed="false" aria-label="Minute 34">34</button><button type="button" aria-pressed="false" aria-label="Minute 35">35</button><button type="button" aria-pressed="false" aria-label="Minute 36">36</button><button type="button" aria-pressed="false" aria-label="Minute 37">37</button><button type="button" aria-pressed="false" aria-label="Minute 38">38</button><button type="button" aria-pressed="false" aria-label="Minute 39">39</button><button type="button" aria-pressed="false" aria-label="Minute 40">40</button><button type="button" aria-pressed="false" aria-label="Minute 41">41</button><button type="button" aria-pressed="false" aria-label="Minute 42">42</button><button type="button" aria-pressed="false" aria-label="Minute 43">43</button><button type="button" aria-pressed="false" aria-label="Minute 44">44</button><button type="button" aria-pressed="false" aria-label="Minute 45">45</button><button type="button" aria-pressed="false" aria-label="Minute 46">46</button><button type="button" aria-pressed="false" aria-label="Minute 47">47</button><button type="button" aria-pressed="false" aria-label="Minute 48">48</button><button type="button" aria-pressed="false" aria-label="Minute 49">49</button><button type="button" aria-pressed="false" aria-label="Minute 50">50</button></div>
-<p class="key">Blue minutes are in the room, striped ones are out.</p>
-<div class="verdicts" aria-live="polite"><div>Single check-in at the start<b id="one">Present</b><p id="onew">Seen at minute 1, whatever happens next.</p></div><div>Presence over the whole class<b id="all" class="no">Absent</b><p id="allw">In range for 10% of the class. Longest absence 45 minutes.</p></div></div>
-<p class="key">An illustration of the rule in your browser, counted in whole minutes. The real server checks every 10 seconds.</p></div></section>
-<section class="rule"><div class="wrap"><h2>The rule</h2><ol>
-<li><b>Listen</b><p>Two ESP32 nodes scan for registered BLE names and report detections and heartbeats to a Flask server on a laptop.</p></li>
-<li><b>Check</b><p>Every 10 seconds, a phone is in range when both nodes heard it at least 3 times in the last 30 seconds.</p></li>
-<li><b>Decide</b><p>Present means in range for at least 75% of counted checks, and never gone for 5 minutes in a row.</p></li>
-<li><b>Be fair</b><p>If a node goes silent, checks are skipped, so a network fault does not count against anyone.</p></li>
-<li><b>No ML</b><p>Fixed rules. Signal strength is shown but never decides presence.</p></li></ol>
-<p>A teammate contributed one ESP32 board and LEDs.</p></div></section>
-<section class="dash"><div class="wrap"><h2>The dashboard</h2><p>The teacher sees both nodes, who hears whom, and what happened when. Both nodes and students in this picture are simulated.</p>
-<a href="demo/replay/" aria-label="Open the replay"><img src="img/dashboard.png" width="1440" height="900" alt="Dashboard: one of two students in class, both nodes online, an activity log" loading="lazy"></a></div></section>
-<section class="broke"><div class="wrap"><h2>What broke</h2><ul>
-<li><b>74%</b><p>of attending students marked absent when both of two nodes had to hear them and 20% of scans were lost in bursts</p></li>
-<li><b>70%+</b><p>of corridor positions wrongly accepted when two of three nodes had to hear the phone, at −6 and +3 dBm on public recordings</p></li>
-<li><b>~0.2s</b><p>request time: at this speed, one HTTP request per phone fails a class of 30</p></li></ul>
-<p>The first figure comes from a simulation that runs the real server code on a modelled radio. In it, two-of-three nodes removed the false absences, but I only built two. The second replays office recordings by Baronti et al. (2018), not a classroom. The third is derived in the paper.</p></div></section>
-<section class="dark"><div class="wrap"><h2>How far it is tested</h2><div class="cols">
-<div><h3>On hardware</h3><p>Two nodes and two phones on 27 and 28 September 2026. This showed the prototype works. It did not measure accuracy.</p></div>
-<div><h3>Not done</h3><p>No classroom trial. The protocol for one is written, with consent first.</p></div>
-<div><h3>Limits</h3><p>It verifies a phone, not a person. A locked screen can stop some phones advertising, which looks like leaving.</p></div></div>
-<div class="actions"><a class="btn fill" href="https://github.com/Kavin-JS/BLE-Classroom-Presence/blob/main/evaluation/FIELD_TRIAL.md">Trial protocol</a></div></div></section>
-<section><div class="wrap"><h2>Run it</h2><pre>git clone https://github.com/Kavin-JS/BLE-Classroom-Presence
-cd BLE-Classroom-Presence
-python3 -m venv venv &amp;&amp; source venv/bin/activate
-pip install -r requirements.txt
-python3 server.py   # http://localhost:5000</pre><p>Flash node_1/node_1.ino and node_2/node_2.ino from the Arduino IDE after setting your Wi-Fi and server address. The hosted replay is a simulation and needs no hardware.</p></div></section>
-</main>
-<footer><div class="wrap"><p>Built by Kavin J S as an embedded systems capstone.</p><div class="actions"><a class="btn fill" href="https://github.com/Kavin-JS/BLE-Classroom-Presence">Source on GitHub</a><a class="btn" href="https://kavinjs.me">Portfolio</a></div></div></footer>
-<script>
-const cells=[...document.querySelectorAll('.cells button')],$=id=>document.getElementById(id);
-function rule(inn){const n=inn.filter(Boolean).length,gap=Math.max(0,...inn.map(x=>x?'.':'o').join('').split('.').map(s=>s.length));return {n,gap,present:n/inn.length>=.75&&gap<5}}
-const t=k=>rule(Array.from({length:50},(_,i)=>i<20||i>=20+k)).present;console.assert(t(4)&&!t(5),'five minute rule');
-function judge(){const inn=cells.map(c=>c.getAttribute('aria-pressed')==='true'),r=rule(inn);
-const set=(id,ok,why)=>{$(id).textContent=ok?'Present':'Absent';$(id).className=ok?'':'no';$(id+'w').textContent=why};
-set('one',inn[0],inn[0]?'Seen at minute 1, whatever happens next.':'Not in the room at minute 1.');
-set('all',r.present,`In range for ${r.n*2}% of the class. Longest absence ${r.gap} minute${r.gap===1?'':'s'}.`)}
-let paint=null;const put=(c,v)=>{c.setAttribute('aria-pressed',v);judge()};
-cells.forEach(c=>{c.onpointerdown=e=>{if(e.pointerType==='touch')return;paint=c.getAttribute('aria-pressed')!=='true';put(c,paint)};c.onpointerenter=()=>paint!==null&&put(c,paint);
-c.onclick=e=>{if(e.pointerType!=='mouse')put(c,c.getAttribute('aria-pressed')!=='true')}});
-addEventListener('pointerup',()=>paint=null);
-document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{cells.forEach(c=>c.setAttribute('aria-pressed',true));b.dataset.out.split(',').filter(Boolean).forEach(s=>{const [a,z]=s.split('-');for(let i=a-1;i<z;i++)cells[i].setAttribute('aria-pressed',false)});judge()});
-judge();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classroom presence: attendance that notices you left</title>
+  <meta name="description" content="Two ESP32 nodes listen for students' phones for the whole class. Run a simulated class, walk a student out and watch the register change.">
+  <meta name="theme-color" content="#e6ebf2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/BLE-Classroom-Presence/assets/red-hat-display-latin-wght-normal-7omAvEil.woff2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1a3a'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%231747ff'/%3E%3Cpath d='M8.500 16a10 10 0 0 1 15 0M4 11.500a16.500 16.500 0 0 1 24 0' fill='none' stroke='%23e6ebf2' stroke-width='2.500' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="/BLE-Classroom-Presence/assets/index-BYyaf2aP.js"></script>
+  <link rel="stylesheet" crossorigin href="/BLE-Classroom-Presence/assets/index-d4AVHCFk.css">
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>
