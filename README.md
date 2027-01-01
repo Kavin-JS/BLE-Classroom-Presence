@@ -19,12 +19,11 @@ attendance to CSV — with a live dashboard.
 
 ```
 BLE-Classroom-Presence/
-├── esp32_node_1/node_1.ino        NODE_1 firmware
-├── esp32_node_2/node_2.ino        NODE_2 firmware
-├── laptop_server/
-│   ├── server.py                  Flask app: routes + presence logic + CSV
-│   ├── requirements.txt
-│   └── templates/dashboard.html   Live dashboard (polls the Flask API)
+├── node_1/node_1.ino        NODE_1 firmware
+├── node_2/node_2.ino        NODE_2 firmware
+├── server.py                      Flask app: routes + presence logic + CSV
+├── requirements.txt
+├── templates/dashboard.html       Live dashboard (polls the Flask API)
 ├── data/attendance.csv            Attendance log (header pre-created)
 └── README.md
 ```
@@ -244,13 +243,13 @@ If you still want/need the hotspot fallback:
 </p>
 
 1. Connect ESP32 #1 via USB-C.
-2. Open `esp32_node_1/node_1.ino` in Arduino IDE.
+2. Open `node_1/node_1.ino` in Arduino IDE.
 3. Select the correct **Port** (Tools → Port).
 4. Click **Upload**.
 5. Open **Serial Monitor** at **115200 baud** — confirm you see
    `[NODE_1] Wi-Fi connected. IP: ...`.
 6. Disconnect Node 1, connect ESP32 #2.
-7. Open `esp32_node_2/node_2.ino`, select its port, **Upload**.
+7. Open `node_2/node_2.ino`, select its port, **Upload**.
 8. Confirm `[NODE_2] Wi-Fi connected. IP: ...` in Serial Monitor.
 
 (Only the `NODE_ID` constant differs between the two files — apart
@@ -266,7 +265,7 @@ from the Wi-Fi password, there is nothing to edit before flashing.)
 </p>
 
 ```bash
-cd BLE-Classroom-Presence/laptop_server
+cd BLE-Classroom-Presence
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
