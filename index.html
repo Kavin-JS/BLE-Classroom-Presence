@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLE classroom presence · Kavin J S</title><meta name="description" content="Two ESP32 nodes and a Flask server that decide attendance over the whole class, not one check-in.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Mona+Sans:wdth,wght@75..125,400..900&display=swap">
+<style>:root{--paper:#edf0f7;--ink:#0c1736;--accent:#2455c9;--accent2:#ff7ab0}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font:450 19px/1.5 "Mona Sans",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.light{--bg:var(--paper);--fg:var(--ink);--hi:var(--accent)}.dark{--bg:var(--ink);--fg:var(--paper);--hi:var(--accent2)}
+section,header{background:var(--bg);color:var(--fg);padding:clamp(34px,6vw,90px) clamp(22px,5vw,72px);position:relative}
+header{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.mono{font:600 14px/1.5 "Geist Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.03em}
+.giant{font-weight:900;font-stretch:75%;text-transform:uppercase;line-height:.85;font-size:clamp(46px,11.5vw,190px);overflow-wrap:normal}
+h2{font-size:clamp(44px,8vw,120px);margin-bottom:5vh}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center}.hero svg{width:100%;max-height:56vh;justify-self:center}
+.lead{font-size:clamp(22px,2.4vw,34px);line-height:1.3;max-width:34ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--fg);text-decoration:none}
+.pill.solid{background:var(--fg);color:var(--bg)}
+ul{list-style:none}li.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 30px;padding:20px 0;border-top:2px solid var(--fg)}
+li.item b{font-size:28px;font-weight:900;font-stretch:75%;text-transform:uppercase;line-height:1}
+li.item a{display:inline-block;margin-right:18px;min-height:32px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px}
+.nums b{display:block;font-size:clamp(64px,8vw,120px);font-weight:900;font-stretch:75%;line-height:.9;color:var(--hi)}
+.note{margin-top:34px;max-width:65ch}
+pre{font:500 15px/1.7 "Geist Mono",ui-monospace,monospace;white-space:pre-wrap;border:2px solid var(--fg);border-radius:20px;padding:22px;max-width:760px;margin-top:14px}
+.shots{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:30px}.shots img{max-width:100%;border:2px solid var(--fg);border-radius:14px}
+.spin{transform-origin:center;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.ping{transform-box:fill-box;transform-origin:center;animation:ping 4s ease-in-out infinite}@keyframes ping{50%{transform:scale(1.07)}}
+@media(max-width:760px){.hero,li.item{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:40vh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spin,.ping{animation:none}}</style></head><body>
+<header class="light"><p class="mono">Embedded systems capstone · ESP32 + Flask</p>
+<div class="hero"><div><h1 class="giant">Still<br>in the<br>room?</h1></div><svg viewBox="0 0 400 400" role="img" aria-label="Two receiver nodes with overlapping radio rings and a phone inside both"><circle class="ping" style="animation-delay:0.0s" cx="140" cy="200" r="60" fill="none" stroke="var(--hi)" stroke-width="4" stroke-opacity="1.0"/><circle class="ping" style="animation-delay:0.3s" cx="140" cy="200" r="100" fill="none" stroke="var(--hi)" stroke-width="4" stroke-opacity="0.75"/><circle class="ping" style="animation-delay:0.6s" cx="140" cy="200" r="140" fill="none" stroke="var(--hi)" stroke-width="4" stroke-opacity="0.5"/><circle class="ping" style="animation-delay:0.6s" cx="260" cy="200" r="60" fill="none" stroke="currentColor" stroke-width="4" stroke-opacity="1.0"/><circle class="ping" style="animation-delay:0.8999999999999999s" cx="260" cy="200" r="100" fill="none" stroke="currentColor" stroke-width="4" stroke-opacity="0.75"/><circle class="ping" style="animation-delay:1.2s" cx="260" cy="200" r="140" fill="none" stroke="currentColor" stroke-width="4" stroke-opacity="0.5"/><rect x="118" y="178" width="44" height="44" rx="8" fill="var(--hi)"/><rect x="238" y="178" width="44" height="44" rx="8" fill="currentColor"/><rect x="186" y="270" width="28" height="50" rx="7" fill="currentColor"/><circle cx="200" cy="312" r="3" fill="var(--bg)"/></svg></div>
+<div><p class="lead">A single check-in counts a student who walks out five minutes later. My system keeps checking for the phone for the whole class.</p><div class="row mono"><a class="pill solid" href="demo/replay/">Watch the simulation</a><a class="pill" href="https://github.com/Kavin-JS/BLE-Classroom-Presence/blob/main/paper/paper.pdf">Read the paper (PDF)</a></div></div></header>
+<main>
+<section class="dark"><h2 class="giant">The rule</h2><ul><li class="item"><b>Listen</b><div>Two ESP32 nodes scan for registered BLE names and report detections and heartbeats to a Flask server on a laptop.</div></li><li class="item"><b>Check</b><div>Every 10 seconds, a phone is in range when both nodes heard it at least 3 times in the last 30 seconds.</div></li><li class="item"><b>Decide</b><div>Present means in range for at least 75% of counted checks, and never gone for 5 minutes in a row.</div></li><li class="item"><b>Be fair</b><div>If a node goes silent, checks are skipped, so a network fault does not count against anyone.</div></li><li class="item"><b>No ML</b><div>Fixed rules. Signal strength is shown but never decides presence. A teammate contributed one ESP32 board and LEDs.</div></li></ul></section>
+<section class="light"><h2 class="giant">What broke</h2><div class="nums"><div><b>74%</b>of attending students marked absent by two-of-two when 20% of scans were lost in bursts</div><div><b>70%+</b>of corridor positions accepted by two-of-three at −6 and +3 dBm, on public recordings</div><div><b>~0.2s</b>request time at which one HTTP request per phone fails a class of 30</div></div><p class="note">The first figure comes from a simulation that runs the real server code on a modelled radio. In it, two-of-three nodes removed the false absences, but I only built two. The second replays office recordings by Baronti et al. (2018), not a classroom. The third is derived in the paper.</p></section>
+<section class="dark"><h2 class="giant">Tested</h2><ul><li class="item"><b>On hardware</b><div>Two nodes and two phones on 27 and 28 September 2026. This showed the prototype works. It did not measure accuracy.</div></li><li class="item"><b>Not done</b><div>No classroom trial. The protocol for one is written, with consent first.</div></li><li class="item"><b>Limits</b><div>It verifies a phone, not a person. A locked screen can stop some phones advertising, which looks like leaving.</div></li></ul><div class="row mono"><a class="pill solid" href="https://github.com/Kavin-JS/BLE-Classroom-Presence/blob/main/evaluation/FIELD_TRIAL.md">Trial protocol</a></div></section>
+<section class="light"><h2 class="giant">Run it</h2><pre>git clone https://github.com/Kavin-JS/BLE-Classroom-Presence
+cd BLE-Classroom-Presence
+python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install -r requirements.txt
+python3 server.py   # http://localhost:5000</pre><p class="note">Flash node_1/node_1.ino and node_2/node_2.ino from the Arduino IDE after setting your Wi-Fi and server address. The hosted replay is a simulation and needs no hardware.</p></section>
+</main>
+<section class="dark"><p class="mono">Kavin J S</p><div class="row mono"><a class="pill solid" href="https://github.com/Kavin-JS/BLE-Classroom-Presence">Source on GitHub</a><a class="pill" href="https://kavinjs.me">Portfolio</a></div></section>
+</body></html>
