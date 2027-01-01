@@ -520,7 +520,7 @@
     student2.left = true;
     student2.timeline = [1, 1, 1, 1, 0, 0, 0];
     student2.final_status = "ABSENT";
-    student2.final_reason = "out of range for 30s in a row (limit 30s)";
+    student2.final_reason = "out of range for 30s in a row; limit 30s";
     student2.last_seen = student2.last_present;
     student2.rssi_history_node_1 = [-70, -68, -72, -71];
     student2.rssi_history_node_2 = [-74, -73, -75, -76];
@@ -648,7 +648,7 @@
     const pct = counted ? Math.round((100 * st.present_checks / counted) * 10) / 10 : 0;
     const longest = Math.max(st.longest_gap_sec, st.gap_sec);
     if (st.first_present === null) return { status: "ABSENT", reason: "never detected in class", pct, longest };
-    if (longest >= MAX_ABSENCE_SEC) return { status: "ABSENT", reason: "out of range for " + longest + "s in a row (limit 30s)", pct, longest };
+    if (longest >= MAX_ABSENCE_SEC) return { status: "ABSENT", reason: "out of range for " + longest + "s in a row; limit 30s", pct, longest };
     if (pct < MIN_PERCENT) return { status: "ABSENT", reason: "in range only " + pct + "% of the class (needs 75%)", pct, longest };
     return { status: "PRESENT", reason: "in range " + pct + "% of the class", pct, longest };
   }
